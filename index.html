@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="FirstTake">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -136,7 +136,7 @@ body.rtOn #rail,body.rtOn #bottom,body.rtOn #pt{opacity:0;pointer-events:none}
 #rt .chips{flex:1;margin:0;padding:0}
 #rt .chip{background:rgba(0,0,0,.35);height:36px}#rt .chip.on{background:var(--pink)}
 .rtTools{display:flex;justify-content:space-between}
-.tl{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;border:none;background:none;font-size:11px;font-weight:600;padding:0;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tl{display:flex;flex-direction:column;align-items:center;gap:4px;width:56px;border:none;background:none;font-size:11px;font-weight:600;padding:0;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .tl i{width:46px;height:46px;border-radius:23px;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .tl.on{color:var(--pink)}.tl.on i{background:var(--pink);color:var(--pinkInk);text-shadow:none}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 130px);transform:translateX(-50%);z-index:70;background:#fff;color:#111;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center}
@@ -235,7 +235,8 @@ body.rtOn #rail,body.rtOn #bottom,body.rtOn #pt{opacity:0;pointer-events:none}
   <div class="setrow"><span>Video quality</span><div class="seg" id="segQ"><button data-v="720">720p</button><button data-v="1080">1080p</button></div></div>
   <div class="setrow"><span>Mirror saved video<br><small style="color:var(--dim)">Off = text reads normally, like the iPhone camera</small></span><div class="seg" id="segM"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
   <div class="setrow"><span>Prompter starts when you record</span><div class="seg" id="segA"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
-  <p class="note" style="margin-top:14px">Tip: keep a folder called “BestTake Inbox” in iCloud Drive and point BestTake on your Mac at it. Takes stay on this phone until you delete them.</p>
+  <p class="note" id="camRes" style="margin-top:14px"></p>
+  <p class="note">Tip: keep a folder called “BestTake Inbox” in iCloud Drive and point BestTake on your Mac at it. Takes stay on this phone until you delete them.</p>
 </div>
 
 <!-- review -->
@@ -261,9 +262,10 @@ function ask(msg,yes){return new Promise(r=>{$('dlgMsg').textContent=msg;$('dlgY
 /* ---------- settings & state ---------- */
 const S=Object.assign({q:1080,mirror:0,auto:1,speed:1,fs:30,countdown:0,prompt:1,facing:'user',script:null},store.get('settings',{}));
 const saveS=()=>store.set('settings',S);
-const PRESETS={Off:[0,0,0,0,0],Natural:[45,20,25,10,10],'Soft glam':[65,30,40,15,25],'Full glam':[85,40,55,20,40]};
-const SL=[['smooth','Smooth skin'],['bright','Brighten'],['tone','Even tone'],['warm','Warmth'],['glow','Glow']];
+const PRESETS={Off:[0,0,0,0,0,0],Natural:[40,20,25,10,10,45],'Soft glam':[60,30,40,15,25,40],'Full glam':[80,40,55,20,40,35]};
+const SL=[['smooth','Smooth skin'],['bright','Brighten'],['tone','Even tone'],['warm','Warmth'],['glow','Glow'],['hd','HD clarity']];
 let R=store.get('retouch',{preset:'Natural',v:PRESETS.Natural.slice()});
+while(R.v.length<6)R.v.push(45);
 
 /* ---------- scripts ---------- */
 let scripts=store.get('scripts',null);
@@ -302,7 +304,7 @@ function paintSegs(){[['segQ','q'],['segM','mirror'],['segA','auto']].forEach(([
 seg('segQ','q',()=>sizeCanvas());seg('segM','mirror',()=>applyMirror());seg('segA','auto');
 
 /* ---------- retouch UI ---------- */
-let tool=0;const SHORT=['Smooth','Brighten','Tone','Warmth','Glow'];
+let tool=0;const SHORT=['Smooth','Brighten','Tone','Warmth','Glow','HD'];
 function renderRetouch(){
   $('presets').innerHTML=Object.keys(PRESETS).concat(R.preset==='Custom'?['Custom']:[]).map(p=>`<button class="chip${p===R.preset?' on':''}" data-p="${p}">${p}</button>`).join('');
   $('rtTools').innerHTML=SL.map((x,i)=>`<button class="tl${i===tool?' on':''}" data-t="${i}"><i>${R.v[i]}</i>${SHORT[i]}</button>`).join('');
@@ -326,7 +328,7 @@ const cv=$('cv'),vid=$('vid');
 const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false,premultipliedAlpha:false});
 const VS=`attribute vec2 p;varying vec2 uv;uniform vec4 crop;uniform float mir;
 void main(){vec2 t=p*.5+.5;t.y=1.-t.y;if(mir>.5)t.x=1.-t.x;uv=crop.xy+t*crop.zw;gl_Position=vec4(p,0.,1.);}`;
-const FS=`precision highp float;varying vec2 uv;uniform sampler2D tex;uniform vec2 px;uniform float rad,sm,br,tn,wm,gw,byp;
+const FS=`precision highp float;varying vec2 uv;uniform sampler2D tex;uniform vec2 px;uniform float rad,sm,br,tn,wm,gw,hd,byp;
 void main(){vec3 c=texture2D(tex,uv).rgb;if(byp>.5){gl_FragColor=vec4(c,1.);return;}
 vec3 sum=c;float ws=1.;vec3 bs=c;
 for(int i=0;i<12;i++){float a=float(i)*.5236;vec2 d=vec2(cos(a),sin(a))*rad*px;
@@ -335,7 +337,14 @@ vec3 smo=sum/ws;vec3 bl=bs/25.;
 const vec3 L=vec3(.299,.587,.114);
 float cb=.5-.169*c.r-.331*c.g+.5*c.b,cr=.5+.5*c.r-.419*c.g-.081*c.b;
 float skin=(1.-smoothstep(.07,.13,abs(cr-.60)))*(1.-smoothstep(.09,.15,abs(cb-.40)));
-vec3 col=mix(c,smo,sm*mix(.3,1.,skin));
+vec2 q=px*1.25;
+vec3 n4=(texture2D(tex,uv+vec2(q.x,0.)).rgb+texture2D(tex,uv-vec2(q.x,0.)).rgb+texture2D(tex,uv+vec2(0.,q.y)).rgb+texture2D(tex,uv-vec2(0.,q.y)).rgb)*.25;
+float det=dot(c-n4,L);
+float m=sm*mix(.08,1.,skin);
+vec3 col=mix(c,smo,m)+vec3(det)*m*.3;
+col+=vec3(det)*hd*1.5*(1.-.6*m);
+col+=vec3(dot(col-bl,L))*hd*.22;
+float yv=dot(col,L);col=mix(vec3(yv),col,1.+.1*hd);
 float y=dot(col,L);col=mix(col,vec3(y)+(bl-vec3(dot(bl,L))),tn*skin*.7);
 col=pow(max(col,0.),vec3(1.-.3*br))+.03*br;
 col+=vec3(.055,.012,-.05)*wm;
@@ -352,7 +361,7 @@ function initGL(){
   const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
   const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
   [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
-  ['crop','mir','px','rad','sm','br','tn','wm','gw','byp','tex'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  ['crop','mir','px','rad','sm','br','tn','wm','gw','hd','byp','tex'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
   gl.uniform1i(U.tex,0);
   return true;
 }
@@ -365,7 +374,7 @@ function draw(){
   let c=[0,0,1,1];if(s>A){const sx=A/s;c=[(1-sx)/2,0,sx,1]}else{const sy=s/A;c=[0,(1-sy)/2,1,sy]}
   gl.uniform4f(U.crop,...c);gl.uniform1f(U.mir,S.facing==='user'&&S.mirror?1:0);
   gl.uniform2f(U.px,1/vw,1/vh);gl.uniform1f(U.rad,Math.min(vw,vh)/720*(3+8*R.v[0]/100));
-  ['sm','br','tn','wm','gw'].forEach((k,i)=>gl.uniform1f(U[k],R.v[i]/100));
+  ['sm','br','tn','wm','gw','hd'].forEach((k,i)=>gl.uniform1f(U[k],R.v[i]/100));
   gl.uniform1f(U.byp,bypass&&!recording?1:0);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
@@ -378,6 +387,7 @@ async function startCam(){
   camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}});
   micTrack=camStream.getAudioTracks()[0]||null;
   vid.srcObject=camStream;await vid.play().catch(()=>{});
+  setTimeout(()=>{$('camRes').textContent=vid.videoWidth?`Camera is sending ${vid.videoWidth}×${vid.videoHeight}.`:''},800);
   applyMirror();
 }
 let glInit=false,looping=false;
@@ -456,7 +466,7 @@ $('recBtn').onclick=async()=>{
 function startRec(){
   const mime=pickMime();if(mime===null){toast('Recording isn’t supported in this browser');return}
   const out=cv.captureStream(30);if(micTrack)out.addTrack(micTrack);
-  try{mr=new MediaRecorder(out,mime?{mimeType:mime,videoBitsPerSecond:S.q===720?6e6:10e6}:{})}catch(e){mr=new MediaRecorder(out)}
+  try{mr=new MediaRecorder(out,mime?{mimeType:mime,videoBitsPerSecond:S.q===720?6e6:12e6}:{})}catch(e){mr=new MediaRecorder(out)}
   chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   mr.onstop=()=>finish(mr.mimeType||mime||'video/mp4');
   mr.start(1000);recording=true;recStart=Date.now();document.body.classList.add('rec');
