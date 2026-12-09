@@ -32,8 +32,9 @@ svg{display:block}
 #ptText{position:absolute;left:0;right:0;top:0;padding:0 18px;white-space:pre-wrap;font-weight:700;line-height:1.35;color:#fff;will-change:transform}
 #ptMask{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,7,9,.95),rgba(10,7,9,0) 22%,rgba(10,7,9,0) 62%,rgba(10,7,9,.95) 88%)}
 #ptLine{position:absolute;left:6px;width:6px;height:6px;border-radius:3px;background:var(--pink);top:30%;pointer-events:none}
-#ptBar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(10,7,9,.85)}
+#ptBar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(10,7,9,.96)}
 .ptp{flex:none;width:36px;height:36px;border-radius:18px;border:none;background:var(--pink);display:flex;align-items:center;justify-content:center}.ptp svg{fill:var(--pinkInk)}
+.ptt{flex:none;width:36px;height:36px;border-radius:18px;border:none;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
 #ptName{flex:1;min-width:0;text-align:left;background:none;border:none;font-size:13px;font-weight:600;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:36px}
 .pill{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.1);border-radius:18px;padding:2px}
 .pill button{width:34px;height:32px;border:none;background:none;border-radius:16px;font-size:17px;font-weight:600}
@@ -166,6 +167,7 @@ body.rtOn #rail,body.rtOn #bottom,body.rtOn #pt{opacity:0;pointer-events:none}
     <div id="ptLine"></div>
     <div id="ptBar">
       <button id="ptPlay" class="ptp" aria-label="Play or pause prompter"><svg id="ptIcon" width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+      <button id="ptTop" class="ptt" aria-label="Back to top of script"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 20V9M7 13l5-5 5 5"/></svg></button>
       <button id="ptName" aria-label="Choose script">Script</button>
       <div class="pill"><button id="spDn" aria-label="Slower">−</button><span id="spVal">1.0x</span><button id="spUp" aria-label="Faster">+</button></div>
       <div class="pill"><button id="fsDn" aria-label="Smaller text" style="font-size:13px">A</button><button id="fsUp" aria-label="Bigger text" style="font-size:19px">A</button></div>
@@ -447,6 +449,7 @@ function maxPos(){return Math.max(0,ptText.scrollHeight-pt.clientHeight)}
 function ptIcon(){$('ptIcon').innerHTML=running?'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>':'<path d="M7 4l13 8-13 8z"/>'}
 function setRun(r){running=r;ptIcon()}
 $('ptPlay').onclick=()=>{if(pos>=maxPos())pos=0;setRun(!running)};
+$('ptTop').onclick=()=>{setRun(false);pos=0;apply()};
 $('spDn').onclick=()=>{S.speed=Math.max(.3,+(S.speed-.1).toFixed(1));saveS();layoutPrompt()};
 $('spUp').onclick=()=>{S.speed=Math.min(3,+(S.speed+.1).toFixed(1));saveS();layoutPrompt()};
 $('fsDn').onclick=()=>{S.fs=Math.max(18,S.fs-3);saveS();layoutPrompt()};
