@@ -16,11 +16,11 @@
 <style>
 :root{--pink:#FF8DB4;--pinkInk:#1A0F14;--bg:#0E0C0D;--card:#1C181B;--line:#2F292D;--ink:#F5EEF1;--dim:#B3A8AE;--red:#E53950}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.4 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;min-height:100vh;background:#000;color:var(--ink);font:16px/1.4 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 svg{display:block}
-#stage{position:fixed;inset:0;background:#000}
+#stage{position:fixed;top:0;left:0;right:0;height:max(100%,100vh);background:#000}
 #cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #cv.flipview{transform:scaleX(-1)}
 #vid{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
@@ -32,6 +32,7 @@ svg{display:block}
 #ptMask{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,7,9,.95),rgba(10,7,9,0) 22%,rgba(10,7,9,0) 62%,rgba(10,7,9,.95) 88%)}
 #ptLine{position:absolute;left:6px;width:6px;height:6px;border-radius:3px;background:var(--pink);top:30%;pointer-events:none}
 #ptBar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(10,7,9,.85)}
+.ptp{flex:none;width:36px;height:36px;border-radius:18px;border:none;background:var(--pink);display:flex;align-items:center;justify-content:center}.ptp svg{fill:var(--pinkInk)}
 #ptName{flex:1;min-width:0;text-align:left;background:none;border:none;font-size:13px;font-weight:600;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:36px}
 .pill{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.1);border-radius:18px;padding:2px}
 .pill button{width:34px;height:32px;border:none;background:none;border-radius:16px;font-size:17px;font-weight:600}
@@ -60,6 +61,15 @@ svg{display:block}
 #count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:140px;font-weight:700;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}
 #hint{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-50%);padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.6);font-size:14px;font-weight:600;display:none}
 
+/* home */
+#home{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;gap:16px}
+#home.off{display:none}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#home h1{margin:0;font-size:34px;letter-spacing:-.8px}#home h1 b{color:var(--pink)}
+#home h2{margin:0;font-size:19px}
+#home .err{margin:0;color:#FFB3C0;font-size:15px}
+.hcard{display:flex;align-items:center;gap:12px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.hcard strong{display:block;font-size:16px}.hcard .sbtn{display:flex;align-items:center;flex:none}.hcard span span{display:block;font-size:13px;color:var(--dim)}
 /* start screen */
 #start{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:32px 28px calc(env(safe-area-inset-bottom) + 32px);gap:18px}
 #start h1{margin:0;font-size:44px;line-height:1.05;letter-spacing:-1px}
@@ -135,11 +145,14 @@ body.rtOn #rail,body.rtOn #bottom,body.rtOn #pt{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
-<div id="start">
-  <h1>First<b>Take</b></h1>
-  <p>Film with your script and beauty retouch, then send your takes straight to BestTake.</p>
+<div id="home">
+  <div class="hrow"><h1>First<b>Take</b></h1><button class="ib" id="hSettings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
   <p id="startErr" class="err" hidden></p>
-  <button class="big" id="startBtn">Turn on camera</button>
+  <button class="big" id="startBtn" style="height:64px;font-size:18px">Start filming</button>
+  <button class="hcard" id="hTakes"><span style="flex:1;min-width:0;text-align:left"><strong id="hTakesN">No takes yet</strong><span id="hTakesS">Your recordings show up here</span></span><span class="sbtn" id="hTakesB">View</span></button>
+  <div class="hrow" style="margin-top:6px"><h2>Scripts</h2><button class="sbtn alt" id="hNew">+ New</button></div>
+  <p class="note" style="margin:-8px 0 0">Tap a script to start filming with it.</p>
+  <div class="list" id="hScripts"></div>
 </div>
 
 <div id="stage">
@@ -151,6 +164,7 @@ body.rtOn #rail,body.rtOn #bottom,body.rtOn #pt{opacity:0;pointer-events:none}
     <div id="ptMask"></div>
     <div id="ptLine"></div>
     <div id="ptBar">
+      <button id="ptPlay" class="ptp" aria-label="Play or pause prompter"><svg id="ptIcon" width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
       <button id="ptName" aria-label="Choose script">Script</button>
       <div class="pill"><button id="spDn" aria-label="Slower">−</button><span id="spVal">1.0x</span><button id="spUp" aria-label="Faster">+</button></div>
       <div class="pill"><button id="fsDn" aria-label="Smaller text" style="font-size:13px">A</button><button id="fsUp" aria-label="Bigger text" style="font-size:19px">A</button></div>
@@ -158,12 +172,12 @@ body.rtOn #rail,body.rtOn #bottom,body.rtOn #pt{opacity:0;pointer-events:none}
   </div>
 
   <div id="rail" class="hide-rec">
+    <button class="rb" id="bHome"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></i>Home</button>
     <button class="rb on" id="bRetouch"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></i>Retouch</button>
-    <button class="rb" id="bCompare"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg></i>Compare</button>
+    
     <button class="rb" id="bScripts"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></i>Scripts</button>
     <button class="rb on" id="bPrompt"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></i>Prompter</button>
-    <button class="rb" id="bFlip"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg></i>Flip</button>
-    <button class="rb" id="bTimer"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></i><span id="timerLbl">Timer off</span></button>
+        <button class="rb" id="bTimer"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></i><span id="timerLbl">Timer off</span></button>
     <button class="rb" id="bSettings"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></i>Settings</button>
   </div>
 
@@ -172,7 +186,7 @@ body.rtOn #rail,body.rtOn #bottom,body.rtOn #pt{opacity:0;pointer-events:none}
     <div id="brow">
       <button id="takesBtn" class="hide-rec" aria-label="Your takes"><span id="badge">0</span></button>
       <button id="recBtn" aria-label="Record"><span></span></button>
-      <button id="ptPlay" class="cbtn" aria-label="Play or pause prompter"><svg id="ptIcon" width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+      <button id="bFlip" class="cbtn hide-rec" aria-label="Flip camera"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg></button>
     </div>
   </div>
   <div id="count"></div>
@@ -262,17 +276,18 @@ function renderScripts(){
 }
 $('scriptList').onclick=e=>{const p=e.target.closest('[data-pick]'),ed=e.target.closest('[data-edit]');
   if(p){S.script=p.dataset.pick;saveS();loadPrompt();renderScripts();closeSheets()}
-  if(ed)openEditor(ed.dataset.edit)};
-let editing=null;
+  if(ed){edFrom='sheet';openEditor(ed.dataset.edit)}};
+let editing=null,edFrom='sheet';
 function openEditor(id){editing=id;const s=scripts.find(x=>x.id===id);$('edTitle').textContent=s?'Edit script':'New script';$('edName').value=s?s.title:'';$('edBody').value=s?s.body:'';$('edDelete').style.display=s?'block':'none';edMeta();openSheet('shEdit')}
 function edMeta(){const w=words($('edBody').value);$('edMeta').textContent=w+' words · about '+Math.max(1,Math.round(w/2.5))+' seconds at a normal pace'}
 $('edBody').oninput=edMeta;
-$('newScript').onclick=()=>openEditor(null);
-$('edCancel').onclick=()=>openSheet('shScripts');
+$('newScript').onclick=()=>{edFrom='sheet';openEditor(null)};
+function edBack(){renderHome();edFrom==='home'?closeSheets():openSheet('shScripts')}
+$('edCancel').onclick=edBack;
 $('edSave').onclick=()=>{const title=$('edName').value.trim()||'Untitled',body=$('edBody').value;
   if(editing){Object.assign(scripts.find(x=>x.id===editing),{title,body})}else{const s={id:'s'+Date.now(),title,body};scripts.unshift(s);S.script=s.id;saveS()}
-  store.set('scripts',scripts);loadPrompt();renderScripts();openSheet('shScripts')};
-$('edDelete').onclick=async()=>{if(!(await ask('Delete this script?','Delete')))return;scripts=scripts.filter(x=>x.id!==editing);store.set('scripts',scripts);if(S.script===editing){S.script=scripts[0]&&scripts[0].id;saveS()}loadPrompt();renderScripts();openSheet('shScripts')};
+  store.set('scripts',scripts);loadPrompt();renderScripts();edBack()};
+$('edDelete').onclick=async()=>{if(!(await ask('Delete this script?','Delete')))return;scripts=scripts.filter(x=>x.id!==editing);store.set('scripts',scripts);if(S.script===editing){S.script=scripts[0]&&scripts[0].id;saveS()}loadPrompt();renderScripts();edBack()};
 
 /* ---------- sheets ---------- */
 function openSheet(id){document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('on',s.id===id));$('scrim').classList.add('on')}
@@ -301,7 +316,7 @@ $('rtRange').oninput=e=>{R.v[tool]=+e.target.value;$('rtVal').textContent=R.v[to
 $('bRetouch').onclick=()=>{renderRetouch();$('rt').classList.add('on');document.body.classList.add('rtOn')};
 $('rtDone').onclick=()=>{$('rt').classList.remove('on');document.body.classList.remove('rtOn');renderRetouch()};
 let bypass=false;
-[$('bCompare'),$('rtBefore')].forEach(cmp=>{
+[$('rtBefore')].forEach(cmp=>{
 cmp.addEventListener('pointerdown',e=>{e.preventDefault();bypass=true;$('hint').style.display='block'});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>cmp.addEventListener(ev,()=>{bypass=false;$('hint').style.display='none'}));
 cmp.oncontextmenu=e=>e.preventDefault();});
@@ -365,13 +380,30 @@ async function startCam(){
   vid.srcObject=camStream;await vid.play().catch(()=>{});
   applyMirror();
 }
-$('startBtn').onclick=async()=>{
+let glInit=false,looping=false;
+async function film(){
   $('startErr').hidden=true;
-  try{glOK=initGL()}catch(e){glOK=false;console.error(e)}
+  if(!glInit){try{glOK=initGL()}catch(e){glOK=false;console.error(e)}glInit=true}
   if(!glOK){$('startErr').textContent='This browser can’t run the retouch engine (WebGL). Try Safari.';$('startErr').hidden=false;return}
-  try{sizeCanvas();await startCam();$('start').style.display='none';loop();wake()}
+  try{sizeCanvas();await startCam();$('home').classList.add('off');layoutPrompt();if(!looping){looping=true;loop()}wake()}
   catch(e){$('startErr').textContent=e.message==='insecure'?'The camera only works when this page is opened from an https:// link (or added to your Home Screen from one).':'Couldn’t open the camera. Check Settings › Safari › Camera & Microphone, then try again.';$('startErr').hidden=false}
-};
+}
+$('startBtn').onclick=film;
+function goHome(){if(recording||counting)return;if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;micTrack=null;vid.srcObject=null;setRun(false);try{wl&&wl.release()}catch(e){}renderHome();$('home').classList.remove('off')}
+$('bHome').onclick=goHome;
+function renderHome(){
+  $('hScripts').innerHTML=scripts.length?scripts.map(sc=>`<div class="item"><button class="main" data-film="${esc(sc.id)}"><span class="t">${esc(sc.title||'Untitled')}</span><span class="s">${words(sc.body)} words · ≈ ${Math.max(1,Math.round(words(sc.body)/2.5))}s</span></button><button class="ib" data-hedit="${esc(sc.id)}" aria-label="Edit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`).join(''):'<div class="empty">No scripts yet. Tap + New to paste one in.</div>';
+  const n=takes.filter(t=>!t.sent).length;
+  $('hTakesN').textContent=!takes.length?'No takes yet':n?`${n} take${n>1?'s':''} ready to send`:'All takes sent';
+  $('hTakesS').textContent=!takes.length?'Your recordings show up here':n?'Send them to BestTake':`${takes.length} saved on this phone`;
+  $('hTakesB').textContent=n?'Send':'View';
+}
+$('hScripts').onclick=e=>{const f=e.target.closest('[data-film]'),ed=e.target.closest('[data-hedit]');
+  if(f){S.script=f.dataset.film;saveS();loadPrompt();film()}
+  if(ed){edFrom='home';openEditor(ed.dataset.hedit)}};
+$('hNew').onclick=()=>{edFrom='home';openEditor(null)};
+$('hTakes').onclick=()=>$('takesBtn').onclick();
+$('hSettings').onclick=()=>$('bSettings').onclick();
 let wl=null;async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',async()=>{
   if(document.hidden){if(recording)stopRec()}
@@ -449,7 +481,7 @@ const db={d:null,
   put(t){return new Promise(r=>{if(!this.d)return r();try{const q=this.tx('readwrite').put(t);q.onsuccess=q.onerror=()=>r()}catch(e){r()}})},
   del(id){return new Promise(r=>{if(!this.d)return r();try{const q=this.tx('readwrite').delete(id);q.onsuccess=q.onerror=()=>r()}catch(e){r()}})}};
 let takes=[],sel=new Set();
-function paintBadge(){const n=takes.filter(t=>!t.sent).length,b=$('badge');b.textContent=n;b.style.display=n?'flex':'none';$('takesBtn').style.backgroundImage=takes[0]&&takes[0].thumb?`url("${takes[0].thumb}")`:'none'}
+function paintBadge(){try{renderHome()}catch(e){}const n=takes.filter(t=>!t.sent).length,b=$('badge');b.textContent=n;b.style.display=n?'flex':'none';$('takesBtn').style.backgroundImage=takes[0]&&takes[0].thumb?`url("${takes[0].thumb}")`:'none'}
 const mb=n=>(n/1048576).toFixed(n>1e8?0:1)+' MB';
 function renderTakes(){
   $('takeList').innerHTML=takes.length?takes.map(t=>{const d=new Date(t.at);return`<div class="item${sel.has(t.id)?' sel':''}"><button class="thumb" data-play="${t.id}" style="background-image:${t.thumb?`url('${t.thumb}')`:'none'}" aria-label="Play take"></button><button class="main" data-sel="${t.id}"><span class="t">${esc(t.title)}${t.sent?'<span class="tag">Sent</span>':''}</span><span class="s">${d.toLocaleDateString([], {month:'short',day:'numeric'})}, ${d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} · ${fmt(t.dur)} · ${mb(t.size)}</span></button><button class="chk" data-sel="${t.id}" aria-label="Select">${sel.has(t.id)?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</button></div>`}).join(''):'<div class="empty">No takes yet. Hit record!</div>';
@@ -490,7 +522,7 @@ $('rvRetake').onclick=async()=>{const t=rvTake;await db.del(t.id);takes=takes.fi
 $('rvSend').onclick=async()=>{await share([rvTake],'bt')};
 
 /* ---------- boot ---------- */
-paintTimer();renderRetouch();loadPrompt();
+paintTimer();renderRetouch();loadPrompt();renderHome();
 db.open().then(()=>db.all()).then(l=>{takes=l.sort((a,b)=>b.at-a.at);paintBadge()});
 }
 </script>
