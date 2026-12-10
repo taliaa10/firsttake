@@ -60,6 +60,8 @@ svg{display:block}
 .cbtn{width:52px;height:52px;border-radius:26px;border:none;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
 .rec .hide-rec{visibility:hidden}
 
+#dbg{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 30dvh + 18px);max-width:calc(100% - 90px);padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.5);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:#fff;display:none;pointer-events:none}
+body.rtOn #dbg{display:none!important}
 #count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:140px;font-weight:700;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}
 #hint{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-50%);padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.6);font-size:14px;font-weight:600;display:none}
 
@@ -138,8 +140,8 @@ body.rtOn #rail,body.rtOn #bottom,body.rtOn #pt{opacity:0;pointer-events:none}
 #rt .chips{flex:1;margin:0;padding:0}
 #rt .chip{background:rgba(0,0,0,.35);height:36px}#rt .chip.on{background:var(--pink)}
 .rtTools{display:flex;justify-content:space-between}
-.tl{display:flex;flex-direction:column;align-items:center;gap:4px;width:56px;border:none;background:none;font-size:11px;font-weight:600;padding:0;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.tl i{width:46px;height:46px;border-radius:23px;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.tl{display:flex;flex-direction:column;align-items:center;gap:4px;width:50px;border:none;background:none;font-size:11px;font-weight:600;padding:0;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tl i{width:42px;height:42px;border-radius:21px;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .tl.on{color:var(--pink)}.tl.on i{background:var(--pink);color:var(--pinkInk);text-shadow:none}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 130px);transform:translateX(-50%);z-index:70;background:#fff;color:#111;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center}
 #toast.on{opacity:1}
@@ -192,6 +194,7 @@ body.rtOn #rail,body.rtOn #bottom,body.rtOn #pt{opacity:0;pointer-events:none}
       <button id="bFlip" class="cbtn hide-rec" aria-label="Flip camera"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg></button>
     </div>
   </div>
+  <div id="dbg"></div>
   <div id="count"></div>
   <div id="hint">Before</div>
 </div>
@@ -237,6 +240,7 @@ body.rtOn #rail,body.rtOn #bottom,body.rtOn #pt{opacity:0;pointer-events:none}
   <div class="sh"><h2>Settings</h2><button class="sbtn" data-close>Done</button></div>
   <div class="setrow"><span>Video quality</span><div class="seg" id="segQ"><button data-v="720">720p</button><button data-v="1080">1080p</button></div></div>
   <div class="setrow"><span>Mirror saved video<br><small style="color:var(--dim)">Off = text reads normally, like the iPhone camera</small></span><div class="seg" id="segM"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+  <div class="setrow"><span>Show camera info</span><div class="seg" id="segD"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <div class="setrow"><span>Prompter starts when you record</span><div class="seg" id="segA"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <p class="note" id="camRes" style="margin-top:14px"></p>
   <p class="note">Tip: keep a folder called “BestTake Inbox” in iCloud Drive and point BestTake on your Mac at it. Takes stay on this phone until you delete them.</p>
@@ -263,12 +267,12 @@ function ask(msg,yes){return new Promise(r=>{$('dlgMsg').textContent=msg;$('dlgY
   $('dlgYes').onclick=()=>{$('dlg').classList.remove('on');r(true)};$('dlgNo').onclick=()=>{$('dlg').classList.remove('on');r(false)}})}
 
 /* ---------- settings & state ---------- */
-const S=Object.assign({q:1080,mirror:0,auto:1,speed:1,fs:30,countdown:0,prompt:1,facing:'user',script:null},store.get('settings',{}));
+const S=Object.assign({dbg:1,q:1080,mirror:0,auto:1,speed:1,fs:30,countdown:0,prompt:1,facing:'user',script:null},store.get('settings',{}));
 const saveS=()=>store.set('settings',S);
-const PRESETS={Off:[0,0,0,0,0,0],Natural:[40,20,25,10,10,45],'Soft glam':[60,30,40,15,25,40],'Full glam':[80,40,55,20,40,35]};
-const SL=[['smooth','Smooth skin'],['bright','Brighten'],['tone','Even tone'],['warm','Warmth'],['glow','Glow'],['hd','HD clarity']];
+const PRESETS={Off:[0,0,0,0,0,0,0],Natural:[45,25,30,15,15,20,60],'Soft glam':[60,30,40,20,25,15,70],'Full glam':[80,40,55,22,35,10,80]};
+const SL=[['smooth','Smooth skin'],['bright','Brighten'],['tone','Even tone'],['warm','Warmth'],['glow','Glow'],['hd','HD clarity'],['dn','Grain cleanup']];
 let R=store.get('retouch',{preset:'Natural',v:PRESETS.Natural.slice()});
-while(R.v.length<6)R.v.push(45);
+if(R.v.length<7&&PRESETS[R.preset])R.v=PRESETS[R.preset].slice();while(R.v.length<7)R.v.push(R.v.length===5?20:60);
 
 /* ---------- scripts ---------- */
 let scripts=store.get('scripts',null);
@@ -318,11 +322,11 @@ $('bScripts').onclick=()=>{renderScripts();openSheet('shScripts')};
 $('ptName').onclick=$('bScripts').onclick;
 $('bSettings').onclick=()=>{paintSegs();openSheet('shSettings')};
 function seg(id,key,after){const el=$(id);el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=+b.dataset.v;saveS();paintSegs();after&&after()}}
-function paintSegs(){[['segQ','q'],['segM','mirror'],['segA','auto']].forEach(([id,k])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S[k])))}
-seg('segQ','q',()=>sizeCanvas());seg('segM','mirror',()=>applyMirror());seg('segA','auto');
+function paintSegs(){[['segQ','q'],['segM','mirror'],['segA','auto'],['segD','dbg']].forEach(([id,k])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S[k])))}
+seg('segQ','q',()=>sizeCanvas());seg('segM','mirror',()=>applyMirror());seg('segA','auto');seg('segD','dbg',()=>paintDbg());
 
 /* ---------- retouch UI ---------- */
-let tool=0;const SHORT=['Smooth','Brighten','Tone','Warmth','Glow','HD'];
+let tool=0;const SHORT=['Smooth','Brighten','Tone','Warmth','Glow','HD','Clean'];
 function renderRetouch(){
   $('presets').innerHTML=Object.keys(PRESETS).concat(R.preset==='Custom'?['Custom']:[]).map(p=>`<button class="chip${p===R.preset?' on':''}" data-p="${p}">${p}</button>`).join('');
   $('rtTools').innerHTML=SL.map((x,i)=>`<button class="tl${i===tool?' on':''}" data-t="${i}"><i>${R.v[i]}</i>${SHORT[i]}</button>`).join('');
@@ -341,12 +345,32 @@ cmp.addEventListener('pointerdown',e=>{e.preventDefault();bypass=true;$('hint').
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>cmp.addEventListener(ev,()=>{bypass=false;$('hint').style.display='none'}));
 cmp.oncontextmenu=e=>e.preventDefault();});
 
-/* ---------- WebGL renderer ---------- */
+/* ---------- WebGL renderer ----------
+   Pass A "clean": crop/mirror the camera, edge-preserving spatial denoise + motion-aware
+   temporal denoise against the previous cleaned frame (ping-pong framebuffers).
+   Pass B "beauty": skin smoothing, tone, brighten, warmth, glow, HD clarity. */
 const cv=$('cv'),vid=$('vid');
 const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false,premultipliedAlpha:false});
-const VS=`attribute vec2 p;varying vec2 uv;uniform vec4 crop;uniform float mir;
-void main(){vec2 t=p*.5+.5;t.y=1.-t.y;if(mir>.5)t.x=1.-t.x;uv=crop.xy+t*crop.zw;gl_Position=vec4(p,0.,1.);}`;
-const FS=`precision highp float;varying vec2 uv;uniform sampler2D tex;uniform vec2 px;uniform float rad,sm,br,tn,wm,gw,hd,byp;
+const VS_A=`attribute vec2 p;varying vec2 uv;varying vec2 ov;uniform vec4 crop;uniform float mir;
+void main(){vec2 t=p*.5+.5;ov=t;t.y=1.-t.y;if(mir>.5)t.x=1.-t.x;uv=crop.xy+t*crop.zw;gl_Position=vec4(p,0.,1.);}`;
+const FS_A=`precision highp float;varying vec2 uv;varying vec2 ov;uniform sampler2D tex,prev;uniform vec2 px;uniform float dn,first,byp;
+void main(){vec3 c=texture2D(tex,uv).rgb;
+if(byp>.5||dn<.01){gl_FragColor=vec4(c,1.);return;}
+vec3 sum=c;float ws=1.;vec3 a3=c;
+for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){
+ if(x==0&&y==0)continue;
+ vec2 o=vec2(float(x),float(y));
+ vec3 n=texture2D(tex,uv+o*px).rgb;vec3 d=n-c;
+ float w=exp(-dot(d,d)*260.-dot(o,o)*.22);sum+=n*w;ws+=w;
+ if(x>-2&&x<2&&y>-2&&y<2)a3+=n;}
+vec3 sp=mix(c,sum/ws,.85*dn);a3/=9.;
+vec3 pv=texture2D(prev,ov).rgb;
+float diff=distance(a3,pv);
+float al=mix(1.,mix(.28,1.,smoothstep(.03,.1,diff)),dn);
+if(first>.5)al=1.;
+gl_FragColor=vec4(mix(pv,sp,al),1.);}`;
+const VS_B=`attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+const FS_B=`precision highp float;varying vec2 uv;uniform sampler2D tex;uniform vec2 px;uniform float rad,sm,br,tn,wm,gw,hd,byp;
 void main(){vec3 c=texture2D(tex,uv).rgb;if(byp>.5){gl_FragColor=vec4(c,1.);return;}
 vec3 sum=c;float ws=1.;vec3 bs=c;
 for(int i=0;i<12;i++){float a=float(i)*.5236;vec2 d=vec2(cos(a),sin(a))*rad*px;
@@ -354,58 +378,100 @@ for(int i=0;i<12;i++){float a=float(i)*.5236;vec2 d=vec2(cos(a),sin(a))*rad*px;
 vec3 smo=sum/ws;vec3 bl=bs/25.;
 const vec3 L=vec3(.299,.587,.114);
 float cb=.5-.169*c.r-.331*c.g+.5*c.b,cr=.5+.5*c.r-.419*c.g-.081*c.b;
-float skin=(1.-smoothstep(.07,.13,abs(cr-.60)))*(1.-smoothstep(.09,.15,abs(cb-.40)));
+float skin=(1.-smoothstep(.08,.14,abs(cr-.58)))*(1.-smoothstep(.10,.16,abs(cb-.43)));
 vec2 q=px*1.25;
 vec3 n4=(texture2D(tex,uv+vec2(q.x,0.)).rgb+texture2D(tex,uv-vec2(q.x,0.)).rgb+texture2D(tex,uv+vec2(0.,q.y)).rgb+texture2D(tex,uv-vec2(0.,q.y)).rgb)*.25;
-float det=dot(c-n4,L);
-float m=sm*mix(.08,1.,skin);
-vec3 col=mix(c,smo,m)+vec3(det)*m*.3;
-col+=vec3(det)*hd*1.5*(1.-.6*m);
-col+=vec3(dot(col-bl,L))*hd*.22;
-float yv=dot(col,L);col=mix(vec3(yv),col,1.+.1*hd);
+float det=dot(c-n4,L);det=sign(det)*max(abs(det)-.01,0.);
+float m=sm*mix(.06,1.,skin);
+vec3 col=mix(c,smo,m)+vec3(det)*m*.25;
+col+=vec3(det)*hd*1.4*(1.-.7*m);
+col+=vec3(dot(col-bl,L))*hd*.18;
+float yv=dot(col,L);col=mix(vec3(yv),col,1.+.08*hd);
 float y=dot(col,L);col=mix(col,vec3(y)+(bl-vec3(dot(bl,L))),tn*skin*.7);
 col=pow(max(col,0.),vec3(1.-.3*br))+.03*br;
-col+=vec3(.055,.012,-.05)*wm;
+col+=vec3(.05,.014,-.045)*wm;
 col=1.-(1.-col)*(1.-bl*.4*gw);
 gl_FragColor=vec4(clamp(col,0.,1.),1.);}`;
-let U={},glOK=false;
+let UA={},UB={},PA=null,PB=null,camTex=null,FT=[null,null],FB=[null,null],fbi=0,firstF=1,glOK=false;
 function initGL(){
   if(!gl)return false;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
-  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
-  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
-  gl.useProgram(pr);
+  const prog=(v,f)=>{const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,v));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));return pr};
+  PA=prog(VS_A,FS_A);PB=prog(VS_B,FS_B);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
-  [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
-  ['crop','mir','px','rad','sm','br','tn','wm','gw','hd','byp','tex'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
-  gl.uniform1i(U.tex,0);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  camTex=mkTex();
+  ['crop','mir','px','dn','first','byp','tex','prev'].forEach(n=>UA[n]=gl.getUniformLocation(PA,n));
+  ['px','rad','sm','br','tn','wm','gw','hd','byp','tex'].forEach(n=>UB[n]=gl.getUniformLocation(PB,n));
+  gl.useProgram(PA);gl.uniform1i(UA.tex,0);gl.uniform1i(UA.prev,1);
+  gl.useProgram(PB);gl.uniform1i(UB.tex,0);
   return true;
 }
-function sizeCanvas(){const h=S.q===720?1280:1920,w=S.q===720?720:1080;if(cv.width!==w){cv.width=w;cv.height=h}if(gl)gl.viewport(0,0,w,h)}
+function mkTex(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));return t}
+function sizeCanvas(){const h=S.q===720?1280:1920,w=S.q===720?720:1080;
+  if(cv.width!==w||!FT[0]){cv.width=w;cv.height=h;
+    if(gl&&glOK)for(let i=0;i<2;i++){if(FT[i])gl.deleteTexture(FT[i]);if(FB[i])gl.deleteFramebuffer(FB[i]);
+      FT[i]=mkTex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      FB[i]=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,FB[i]);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,FT[i],0)}
+    if(gl)gl.bindFramebuffer(gl.FRAMEBUFFER,null);firstF=1}}
 function applyMirror(){cv.classList.toggle('flipview',S.facing==='user'&&!S.mirror)}
+let drawn=0;
 function draw(){
-  if(!vid.videoWidth||!glOK)return;
+  if(!vid.videoWidth||!glOK||!FT[0])return;
+  const W=cv.width,H=cv.height,byp=bypass&&!recording?1:0;
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,camTex);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,vid);
-  const vw=vid.videoWidth,vh=vid.videoHeight,A=cv.width/cv.height,s=vw/vh;
+  const vw=vid.videoWidth,vh=vid.videoHeight,A=W/H,s=vw/vh;
   let c=[0,0,1,1];if(s>A){const sx=A/s;c=[(1-sx)/2,0,sx,1]}else{const sy=s/A;c=[0,(1-sy)/2,1,sy]}
-  gl.uniform4f(U.crop,...c);gl.uniform1f(U.mir,S.facing==='user'&&S.mirror?1:0);
-  gl.uniform2f(U.px,1/vw,1/vh);gl.uniform1f(U.rad,Math.min(vw,vh)/720*(3+8*R.v[0]/100));
-  ['sm','br','tn','wm','gw','hd'].forEach((k,i)=>gl.uniform1f(U[k],R.v[i]/100));
-  gl.uniform1f(U.byp,bypass&&!recording?1:0);
+  // pass A -> FB[fbi]
+  gl.useProgram(PA);gl.bindFramebuffer(gl.FRAMEBUFFER,FB[fbi]);gl.viewport(0,0,W,H);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FT[1-fbi]);
+  gl.uniform4f(UA.crop,...c);gl.uniform1f(UA.mir,S.facing==='user'&&S.mirror?1:0);
+  gl.uniform2f(UA.px,1/vw,1/vh);gl.uniform1f(UA.dn,R.v[6]/100);gl.uniform1f(UA.first,firstF);gl.uniform1f(UA.byp,byp);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);firstF=0;
+  // pass B -> screen/canvas
+  gl.useProgram(PB);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,FT[fbi]);
+  gl.uniform2f(UB.px,1/W,1/H);gl.uniform1f(UB.rad,W/720*(3+8*R.v[0]/100));
+  ['sm','br','tn','wm','gw','hd'].forEach((k,i)=>gl.uniform1f(UB[k],R.v[i]/100));
+  gl.uniform1f(UB.byp,byp);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  fbi=1-fbi;drawn++;
 }
+// draw once per real camera frame (not per screen refresh)
+let vfcGen=0;const hasVFC='requestVideoFrameCallback' in HTMLVideoElement.prototype;
+function startFrames(){if(!hasVFC)return;const g=++vfcGen;const f=()=>{if(g!==vfcGen)return;draw();vid.requestVideoFrameCallback(f)};vid.requestVideoFrameCallback(f)}
+// debug readout
+let camInfo='',fpsNow=0;
+setInterval(()=>{fpsNow=drawn;drawn=0;paintDbg()},1000);
+function paintDbg(){const d=$('dbg');if(!d)return;d.style.display=S.dbg&&camStream?'block':'none';
+  if(camStream)d.textContent=`${camInfo} · out ${cv.width}×${cv.height} · ${fpsNow} fps${lastMime?' · '+lastMime:''}`}
+let lastMime='';
 
 /* ---------- camera ---------- */
 let camStream=null,micTrack=null;
 async function startCam(){
   if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('insecure');
   if(camStream)camStream.getTracks().forEach(t=>t.stop());
-  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}});
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},audio:{echoCancellation:true,noiseSuppression:true}});
   micTrack=camStream.getAudioTracks()[0]||null;
+  const vt=camStream.getVideoTracks()[0];
+  const long=()=>{const st=vt.getSettings();return Math.max(st.width||0,st.height||0)};
+  if(long()<1920){for(const [w,h] of [[1920,1080],[1080,1920]]){try{await vt.applyConstraints({width:{exact:w},height:{exact:h},frameRate:{ideal:30,max:30}});if(long()>=1920)break}catch(e){}}}
+  let extras=[];
+  try{const caps=vt.getCapabilities?vt.getCapabilities():{};const adv={};
+    if(caps.exposureMode&&caps.exposureMode.includes('continuous'))adv.exposureMode='continuous';
+    if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('continuous'))adv.whiteBalanceMode='continuous';
+    if(caps.exposureCompensation&&caps.exposureCompensation.max>0)adv.exposureCompensation=Math.min(caps.exposureCompensation.max,.33);
+    if(Object.keys(adv).length){await vt.applyConstraints({advanced:[adv]});extras=Object.keys(adv).map(k=>k.replace('Mode','').replace('Compensation',' +EV'))}
+  }catch(e){}
   vid.srcObject=camStream;await vid.play().catch(()=>{});
-  setTimeout(()=>{$('camRes').textContent=vid.videoWidth?`Camera is sending ${vid.videoWidth}×${vid.videoHeight}.`:''},800);
+  const st=vt.getSettings();
+  camInfo=`cam ${st.width||'?'}×${st.height||'?'}@${Math.round(st.frameRate||0)||'?'}`+(extras.length?' · '+extras.join(','):'');
+  console.log('FirstTake camera settings',st);
+  $('camRes').textContent=`Camera: ${st.width}×${st.height} at ${Math.round(st.frameRate||0)} fps. Recording: ${cv.width}×${cv.height}.`;
+  firstF=1;startFrames();paintDbg();
   applyMirror();
 }
 let glInit=false,looping=false;
@@ -463,7 +529,7 @@ window.addEventListener('resize',layoutPrompt);
 function loop(t){
   t=t||performance.now();const dt=Math.min(.1,(t-lastT)/1000);lastT=t;
   if(running&&!drag){pos+=dt*S.speed*S.fs*1.25;if(pos>=maxPos()){pos=maxPos();setRun(false)}apply()}
-  draw();if(recording)$('timer').textContent=fmt((Date.now()-recStart)/1000);
+  if(!hasVFC)draw();if(recording)$('timer').textContent=fmt((Date.now()-recStart)/1000);
   requestAnimationFrame(loop);
 }
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -488,6 +554,7 @@ function startRec(){
   try{mr=new MediaRecorder(out,mime?{mimeType:mime,videoBitsPerSecond:S.q===720?6e6:12e6}:{})}catch(e){mr=new MediaRecorder(out)}
   chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   mr.onstop=()=>finish(mr.mimeType||mime||'video/mp4');
+  lastMime=(mr.mimeType||'').split(';')[0].replace('video/','');paintDbg();
   mr.start(1000);recording=true;recStart=Date.now();document.body.classList.add('rec');
   if(S.auto&&S.prompt){if(pos>=maxPos())pos=0;setRun(true)}
   setTimeout(()=>{try{const t=document.createElement('canvas');t.width=108;t.height=192;t.getContext('2d').drawImage(cv,0,0,108,192);thumb=t.toDataURL('image/jpeg',.7)}catch(e){thumb=''}},700);
